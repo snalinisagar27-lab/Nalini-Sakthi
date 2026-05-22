@@ -1,0 +1,6 @@
+{
+  "name": "AI Interviewer",
+  "description": "An AI-powered voice-based mock interview platform simulating realistic recruiter profiles with dynamic speech support and detailed scoring feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
