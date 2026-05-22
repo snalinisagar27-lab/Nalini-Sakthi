@@ -41,11 +41,12 @@ fun AudioVisualizer(
             )
 
             val heightFraction = if (isActive) animatedFraction.value else 0.15f
+            val barHeight = (heightFraction * maxHeight).coerceIn(minHeight, maxHeight)
 
             Box(
                 modifier = Modifier
                     .width(6.dp)
-                    .fillMaxHeight(((heightFraction * maxHeight).coerceIn(minHeight, maxHeight)) / maxHeight)
+                    .height(barHeight.dp)
                     .clip(RoundedCornerShape(3.dp))
                     .background(color)
             )

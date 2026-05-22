@@ -1,6 +1,7 @@
 package com.example.speech
 
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -15,17 +16,24 @@ class TextToSpeechHelper(context: Context, onInitSuccess: () -> Unit) {
 
     init {
         try {
-            tts = TextToSpeech(context.applicationContext) { status ->
-                try {
-                    if (status == TextToSpeech.SUCCESS) {
-                        tts?.language = Locale.US
-                        isInitialized = true
-                        Handler(Looper.getMainLooper()).post {
-                            onInitSuccess()
+            val pm = context.packageManager
+            val ttsIntent = Intent("android.intent.action.TTS_SERVICE")
+            val resolveInfos = pm.queryIntentServices(ttsIntent, 0)
+            if (resolveInfos.isNullOrEmpty()) {
+                Log.w("TextToSpeechHelper", "No TTS engine service implemented/installed in the system package manager. Disabling TTS safely to prevent crashes.")
+            } else {
+                tts = TextToSpeech(context.applicationContext) { status ->
+                    try {
+                        if (status == TextToSpeech.SUCCESS) {
+                            tts?.language = Locale.US
+                            isInitialized = true
+                            Handler(Looper.getMainLooper()).post {
+                                onInitSuccess()
+                            }
                         }
+                    } catch (t: Throwable) {
+                        Log.e("TextToSpeechHelper", "TTS listener processing failed: ${t.message}")
                     }
-                } catch (t: Throwable) {
-                    Log.e("TextToSpeechHelper", "TTS listener processing failed: ${t.message}")
                 }
             }
         } catch (e: Throwable) {
